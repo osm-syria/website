@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تجهيز حاسوب المتدرب – GIS Training Setup</title>
+<style>
+  :root {
+    --teal: #008673; --teal-d: #006b5c; --slate: #404E5E; --charcoal: #21232A; --red: #C1272C; --grey: #CFD2D6;
+    --teal-t: #D9EDEA; --grey-t: #F0F1F3; --amber-t: #FFF4D6; --amber: #B7791F; --muted: #5d6673; --bg: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--grey-t); color: var(--charcoal); font: 16px/1.6 "Segoe UI", Tahoma, Arial, sans-serif; }
+  html[lang="ar"] .en, html[lang="en"] .ar { display: none !important; }
+  .page { max-width: 980px; margin: 0 auto; background: var(--bg); min-height: 100vh; box-shadow: 0 0 24px rgba(0,0,0,.06); }
+  header { border-top: 6px solid var(--teal); padding: 22px 28px 14px; display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; }
+  h1 { margin: 0 0 6px; font-size: 24px; line-height: 1.3; }
+  .sub { margin: 0; color: var(--muted); font-size: 14px; }
+  .lang-switch { display: flex; border: 1px solid var(--grey); border-radius: 999px; padding: 3px; flex: none; background: var(--grey-t); }
+  .lang-switch button { font: inherit; font-size: 13px; border: 0; background: transparent; color: var(--slate); padding: 5px 14px; border-radius: 999px; cursor: pointer; }
+  .lang-switch button[aria-pressed="true"] { background: var(--teal); color: #fff; font-weight: 600; }
+  main { padding: 6px 28px 40px; }
+  .intro { background: var(--teal-t); border-radius: 10px; padding: 14px 18px; margin: 8px 0 22px; }
+  .intro h2 { margin: 0 0 6px; font-size: 17px; color: var(--teal-d); }
+  .intro ul { margin: 0; padding-inline-start: 22px; }
+  .step { display: grid; grid-template-columns: 44px 1fr; gap: 14px; padding: 18px 0; border-top: 1px solid var(--grey); }
+  .num { width: 44px; height: 44px; border-radius: 50%; background: var(--teal); color: #fff; font-weight: 700; font-size: 20px;
+         display: flex; align-items: center; justify-content: center; }
+  .step h2 { margin: 6px 0 8px; font-size: 20px; }
+  .step p { margin: 0 0 10px; }
+  .step ol, .step ul { margin: 0 0 12px; padding-inline-start: 22px; }
+  .step li { margin: 3px 0; }
+  code, .path { font-family: Consolas, "Courier New", monospace; font-size: .92em; background: var(--grey-t); border: 1px solid #e2e4e7;
+                border-radius: 4px; padding: 1px 6px; direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+  .path.big { display: inline-block; font-size: 1.05em; padding: 6px 12px; margin: 4px 0; background: #fff; border-color: var(--teal); color: var(--teal-d); white-space: normal; word-break: break-all; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; background: var(--teal); color: #fff; text-decoration: none; font-weight: 600;
+         padding: 11px 20px; border-radius: 8px; margin: 4px 0 10px; }
+  .btn:hover { background: var(--teal-d); }
+  .btn small { font-weight: 400; opacity: .85; }
+  .note { border-inline-start: 5px solid var(--amber); background: var(--amber-t); border-radius: 6px; padding: 10px 14px; margin: 8px 0 12px; font-size: 15px; }
+  .warn { border-inline-start-color: var(--red); background: #FBEAEA; }
+  figure { margin: 10px 0 14px; }
+  figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--grey); border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  figcaption { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  .shots2 { display: grid; grid-template-columns: 2.6fr 1fr; gap: 14px; align-items: start; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 15px; }
+  th, td { border: 1px solid var(--grey); padding: 7px 10px; text-align: start; vertical-align: top; }
+  th { background: var(--grey-t); }
+  .guides { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin: 8px 0 12px; }
+  .guide { display: flex; gap: 12px; align-items: center; border: 1px solid var(--grey); border-radius: 10px; padding: 12px 14px;
+           text-decoration: none; color: var(--charcoal); background: #fff; }
+  .guide:hover { border-color: var(--teal); box-shadow: 0 2px 10px rgba(0,134,115,.15); }
+  .pdf { flex: none; width: 42px; height: 50px; border-radius: 4px; background: var(--red); color: #fff; font-size: 12px; font-weight: 700;
+         display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; position: relative; }
+  .pdf::before { content: ""; position: absolute; top: 0; inset-inline-end: 0; border-style: solid; border-width: 0 12px 12px 0;
+                 border-color: transparent #fff transparent transparent; }
+  html[dir="rtl"] .pdf::before { border-width: 0 0 12px 12px; border-color: transparent transparent transparent #fff; }
+  .guide b { display: block; font-size: 15px; }
+  .guide span.meta { color: var(--muted); font-size: 13px; }
+  footer { border-top: 1px solid var(--grey); padding: 14px 28px 24px; color: var(--muted); font-size: 13px; }
+  @media (max-width: 640px) {
+    header, main, footer { padding-left: 16px; padding-right: 16px; }
+    header { flex-direction: column-reverse; }
+    .shots2 { grid-template-columns: 1fr; }
+    .step { grid-template-columns: 36px 1fr; gap: 10px; }
+    .num { width: 36px; height: 36px; font-size: 17px; }
+  }
+  @media print { body { background: #fff; } .lang-switch { display: none; } .page { box-shadow: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+  <div>
+    <h1>
+      <span class="ar">تجهيز حاسوب المتدرب – مسار نظم المعلومات الجغرافية ورسم الخرائط</span>
+      <span class="en">Trainee computer setup – GIS and Mapping Track</span>
+    </h1>
+    <p class="sub">
+      <span class="ar">إدارة تقييم الأضرار والتعافي · وزارة الطوارئ وإدارة الكوارث · شركة العوض ونابو للتجارة والمقاولات</span>
+      <span class="en">Damage Assessment and Recovery Department · Ministry of Emergency and Disaster Management · Al-Awad &amp; Nabo Trading and Contracting Company</span>
+    </p>
+  </div>
+  <div class="lang-switch" role="group" aria-label="اللغة / Language">
+    <button type="button" data-lang="ar" lang="ar">العربية</button>
+    <button type="button" data-lang="en" lang="en">English</button>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <h2><span class="ar">قبل أن تبدأ</span><span class="en">Before you start</span></h2>
+    <ul>
+      <li><span class="ar">حاسوب يعمل بنظام Windows 10 أو 11، وعليه برنامج <b>QGIS 3.44.15 LTR</b> (انظر دليل اليوم 1، الجزء 3).</span>
+          <span class="en">A computer with Windows 10 or 11 and <b>QGIS 3.44.15 LTR</b> installed (see the Day 1 guide, Part 3).</span></li>
+      <li><span class="ar">مساحة فارغة لا تقل عن 50 ميغابايت.</span><span class="en">At least 50 MB of free disk space.</span></li>
+      <li><span class="ar">تحتاج إلى 10 دقائق تقريباً لإتمام الخطوات التالية.</span><span class="en">The steps below take about 10 minutes.</span></li>
+    </ul>
+  </section>
+
+  <!-- Step 1 -->
+  <section class="step">
+    <div class="num">1</div>
+    <div>
+      <h2><span class="ar">نزّل حزمة التدريب</span><span class="en">Download the training package</span></h2>
+      <p><span class="ar">تضم الحزمة بيانات التدريب (صورة الطائرة المسيّرة لدوما وطبقات المباني والطرق والمرافق) ومشاريع QGIS الجاهزة لكل يوم.</span>
+         <span class="en">The package holds the training data (the Douma drone image and the building, road and facility layers) and a ready QGIS project for each day.</span></p>
+      <a class="btn" href="GIS_Training.zip" download>
+        <span>⬇</span>
+        <span class="ar">تنزيل GIS_Training.zip <small>(13.4 ميغابايت)</small></span>
+        <span class="en">Download GIS_Training.zip <small>(13.4 MB)</small></span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Step 2 -->
+  <section class="step">
+    <div class="num">2</div>
+    <div>
+      <h2><span class="ar">فُكّ ضغط الحزمة في مجلد المستندات العامة</span><span class="en">Extract the package to Public Documents</span></h2>
+      <ol>
+        <li><span class="ar">افتح مجلد التنزيلات وانقر بالزر الأيمن على <code>GIS_Training.zip</code> ثم اختر <b>استخراج الكل...</b> (Extract All...).</span>
+            <span class="en">Open your Downloads folder, right-click <code>GIS_Training.zip</code> and choose <b>Extract All...</b>.</span></li>
+        <li><span class="ar">احذف المسار المكتوب في المربع، واكتب بدلاً منه:</span>
+            <span class="en">Delete the path in the box and type instead:</span><br>
+            <span class="path big">C:\Users\Public\Documents</span></li>
+        <li><span class="ar">انقر <b>استخراج</b> (Extract).</span><span class="en">Click <b>Extract</b>.</span></li>
+      </ol>
+      <figure>
+        <img src="images/setup/setup_extract_all.png" alt="Extract Compressed (Zipped) Folders: destination C:\Users\Public\Documents" width="614" height="456">
+        <figcaption><span class="ar">نافذة استخراج الملفات المضغوطة: الوجهة <code>C:\Users\Public\Documents</code>.</span>
+          <span class="en">The Extract Compressed (Zipped) Folders window with the destination <code>C:\Users\Public\Documents</code>.</span></figcaption>
+      </figure>
+      <div class="note">
+        <span class="ar"><b>المكان الموصى به:</b> <code>C:\Users\Public\Documents\GIS_Training</code> على كل الحواسيب، لكي تتطابق المسارات مع أدلة التدريب. وتعمل المشاريع أيضاً إذا وُضع المجلد في مكان آخر، بشرط أن يبقى مجلد <code>GIS_Training</code> كاملاً كما هو.</span>
+        <span class="en"><b>Recommended location:</b> <code>C:\Users\Public\Documents\GIS_Training</code> on every computer, so that the paths match the training guides. The projects also work if the folder is somewhere else, as long as the <code>GIS_Training</code> folder stays complete.</span>
+      </div>
+      <div class="note warn">
+        <span class="ar">لا تفتح المشاريع من داخل الملف المضغوط، ولا تنقل ملفات خارج مجلد <code>GIS_Training</code>؛ وإلا فلن يجد QGIS الطبقات.</span>
+        <span class="en">Do not open the projects from inside the zip file, and do not move files out of the <code>GIS_Training</code> folder; otherwise QGIS cannot find the layers.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 3 -->
+  <section class="step">
+    <div class="num">3</div>
+    <div>
+      <h2><span class="ar">تحقّق من مجلد التدريب</span><span class="en">Check the training folder</span></h2>
+      <p><span class="ar">افتح المجلد. يُظهره مستكشف الملفات تحت <b>المستندات العامة</b> (Public Documents)، ويجب أن ترى فيه:</span>
+         <span class="en">Open the folder. File Explorer shows it under <b>Public Documents</b>, and it must contain:</span></p>
+      <figure>
+        <img src="images/setup/setup_folder.png" alt="File Explorer: C:\Users\Public\Documents\GIS_Training with 01_data, 02_work, 03_maps, 04_projects, field_T1.qgz and README.txt" width="1002" height="350">
+        <figcaption><span class="ar">محتوى المجلد <code>GIS_Training</code> بعد فك الضغط.</span>
+          <span class="en">The contents of the <code>GIS_Training</code> folder after extraction.</span></figcaption>
+      </figure>
+      <table>
+        <thead>
+          <tr><th><span class="ar">المجلد</span><span class="en">Folder</span></th><th><span class="ar">المحتوى</span><span class="en">Contents</span></th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>01_data</code></td><td><span class="ar">بيانات التدريب: الصور (<code>basemap</code>)، والطبقات (<code>vector</code>)، ونقاط GPS (<code>field</code>). لا تعدّل هذه الملفات.</span><span class="en">Training data: images (<code>basemap</code>), layers (<code>vector</code>) and GPS points (<code>field</code>). Do not edit these files.</span></td></tr>
+          <tr><td><code>02_work</code></td><td><span class="ar">طبقاتك وتعديلاتك.</span><span class="en">Your own layers and edits.</span></td></tr>
+          <tr><td><code>03_maps</code></td><td><span class="ar">الخرائط التي تصدّرها (PDF).</span><span class="en">The maps you export (PDF).</span></td></tr>
+          <tr><td><code>04_projects</code></td><td><span class="ar">مشاريع QGIS، وفيها المشاريع الجاهزة <code>day1_demo.qgz</code> … <code>day5_demo.qgz</code>.</span><span class="en">QGIS projects, including the ready projects <code>day1_demo.qgz</code> … <code>day5_demo.qgz</code>.</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Step 4 -->
+  <section class="step">
+    <div class="num">4</div>
+    <div>
+      <h2><span class="ar">افتح مشروعاً في QGIS للتأكد</span><span class="en">Open a project in QGIS to check</span></h2>
+      <ol>
+        <li><span class="ar">افتح المجلد <code>04_projects</code> وانقر نقراً مزدوجاً على <code>day1_demo.qgz</code>.</span>
+            <span class="en">Open the folder <code>04_projects</code> and double-click <code>day1_demo.qgz</code>.</span></li>
+        <li><span class="ar">أو من داخل QGIS: <b>المشروع ◂ فتح...</b> (Project → Open…) واختر الملف نفسه.</span>
+            <span class="en">Or, inside QGIS: <b>Project → Open…</b> (<bdi dir="rtl">المشروع ◂ فتح...</bdi>) and choose the same file.</span></li>
+        <li><span class="ar">يجب أن تظهر صورة الطائرة المسيّرة لدوما وفوقها المباني والطرق ومناطق التدريب A–F.</span>
+            <span class="en">The Douma drone image must appear, with the buildings, roads and training zones A–F on top.</span></li>
+      </ol>
+      <div class="shots2">
+        <figure>
+          <img src="images/setup/setup_projects_folder.png" alt="File Explorer: the 04_projects folder with day1_demo.qgz to day5_demo.qgz" width="1002" height="350">
+          <figcaption><span class="ar">المشاريع الجاهزة في المجلد <code>04_projects</code>.</span><span class="en">The ready projects in <code>04_projects</code>.</span></figcaption>
+        </figure>
+        <figure>
+          <img src="images/qgis_ar/d2_menu_project.png" alt="QGIS Project menu in Arabic with Open (فتح...)" width="300" height="400" style="max-width:260px">
+          <figcaption><span class="ar">قائمة <b>المشروع</b> وفيها <b>فتح...</b>.</span><span class="en">The <b>Project</b> menu (<bdi dir="rtl">المشروع</bdi>) with <b>Open…</b> (<bdi dir="rtl">فتح...</bdi>).</span></figcaption>
+        </figure>
+      </div>
+      <figure>
+        <img src="images/setup/setup_qgis_project.png" alt="QGIS in Arabic with day1_demo.qgz open: buildings, roads and zones over the Douma drone image" width="1500" height="900">
+        <figcaption><span class="ar">QGIS بالواجهة العربية بعد فتح <code>day1_demo.qgz</code>: كل الطبقات ظاهرة فوق صورة دوما.</span>
+          <span class="en">QGIS with the Arabic interface after opening <code>day1_demo.qgz</code>: all layers show over the Douma image.</span></figcaption>
+      </figure>
+      <div class="note warn">
+        <span class="ar"><b>إذا ظهرت نافذة «الطبقات غير المتوفرة»</b> (Handle Unavailable Layers) أو علامة تعجب حمراء بجانب الطبقات: فالمجلد نُقل ناقصاً أو فُتح المشروع من داخل الملف المضغوط. أغلق QGIS، واحذف المجلد، وكرّر الخطوة 2.</span>
+        <span class="en"><b>If the "Handle Unavailable Layers" window appears</b>, or a red exclamation mark shows next to the layers, the folder was moved incompletely or the project was opened from inside the zip file. Close QGIS, delete the folder and repeat Step 2.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 5 -->
+  <section class="step">
+    <div class="num">5</div>
+    <div>
+      <h2><span class="ar">نزّل أدلة المتدرب</span><span class="en">Download the trainee guides</span></h2>
+      <p><span class="ar">دليل لكل يوم من أيام المسار، فيه الخطوات التي تتبعها على حاسوبك مع لقطات شاشة من QGIS بالواجهة العربية.</span>
+         <span class="en">One guide for each day of the track, with the steps you follow on your computer and screenshots of QGIS in Arabic. The guides are in Arabic.</span></p>
+      <div class="guides">
+        <a class="guide" href="pdf/GIS_Day1_Basic_AR.pdf" download>
+          <span class="pdf">PDF</span>
+          <span><b><span class="ar">اليوم 1: المستوى الأساسي</span><span class="en">Day 1: Basic level</span></b>
+          <span class="meta"><span class="ar">بالعربية · 2.8 ميغابايت</span><span class="en">Arabic · 2.8 MB</span></span></span>
+        </a>
+        <a class="guide" href="pdf/GIS_Day2_Beginner_AR.pdf" download>
+          <span class="pdf">PDF</span>
+          <span><b><span class="ar">اليوم 2: المستوى المبتدئ</span><span class="en">Day 2: Beginner level</span></b>
+          <span class="meta"><span class="ar">بالعربية · 2.3 ميغابايت</span><span class="en">Arabic · 2.3 MB</span></span></span>
+        </a>
+        <a class="guide" href="pdf/GIS_Day3_Intermediate_AR.pdf" download>
+          <span class="pdf">PDF</span>
+          <span><b><span class="ar">اليوم 3: المستوى المتوسط (1 / 3)</span><span class="en">Day 3: Intermediate level (1 / 3)</span></b>
+          <span class="meta"><span class="ar">بالعربية · 2.0 ميغابايت</span><span class="en">Arabic · 2.0 MB</span></span></span>
+        </a>
+        <a class="guide" href="pdf/GIS_Day4_Intermediate_AR.pdf" download>
+          <span class="pdf">PDF</span>
+          <span><b><span class="ar">اليوم 4: المستوى المتوسط (2 / 3)</span><span class="en">Day 4: Intermediate level (2 / 3)</span></b>
+          <span class="meta"><span class="ar">بالعربية · 1.4 ميغابايت</span><span class="en">Arabic · 1.4 MB</span></span></span>
+        </a>
+        <a class="guide" href="pdf/GIS_Day5_Intermediate_AR.pdf" download>
+          <span class="pdf">PDF</span>
+          <span><b><span class="ar">اليوم 5: المستوى المتوسط (3 / 3)</span><span class="en">Day 5: Intermediate level (3 / 3)</span></b>
+          <span class="meta"><span class="ar">بالعربية · 1.2 ميغابايت</span><span class="en">Arabic · 1.2 MB</span></span></span>
+        </a>
+      </div>
+      <p><span class="ar">احفظ الأدلة في مجلد على حاسوبك، أو اطبعها إذا طلب المدرب ذلك.</span>
+         <span class="en">Save the guides in a folder on your computer, or print them if your trainer asks you to.</span></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span class="ar">التدريب على نظم المعلومات الجغرافية ورسم الخرائط والطائرات المسيّرة · بيانات التدريب: © OpenStreetMap contributors (ODbL)؛ الصورة الجوية © Omran NAJJAR, OpenAerialMap (CC BY 4.0).</span>
+  <span class="en">GIS, Mapping and Drone Training · Training data: © OpenStreetMap contributors (ODbL); drone imagery © Omran NAJJAR, OpenAerialMap (CC BY 4.0).</span>
+</footer>
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  function setLang(l) {
+    root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('.lang-switch button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === l)); });
+    try { localStorage.setItem('gisSetupLang', l); } catch (e) {}
+    try { var u = new URL(location.href); u.searchParams.set('lang', l); history.replaceState(null, '', u); } catch (e) {}
+  }
+  var p = (new URLSearchParams(location.search).get('lang') || '').toLowerCase(), saved = null;
+  try { saved = localStorage.getItem('gisSetupLang'); } catch (e) {}
+  setLang(p === 'en' || p === 'ar' ? p : (saved === 'en' ? 'en' : 'ar'));
+  document.querySelectorAll('.lang-switch button').forEach(function (b) { b.addEventListener('click', function () { setLang(b.dataset.lang); }); });
+})();
+</script>
+</body>
+</html>
