@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>التحقق من الشهادات | Certificate verification</title>
+<link rel="icon" href="assets/osm_syria.png">
+<style>
+  :root {
+    --ink: #0B2E26; --gold: #B89B5E; --gold-d: #8C7033; --paper: #FBF7EE; --teal: #0A7F6A;
+    --ok: #0A7F6A; --ok-bg: #E7F4EF; --bad: #B3261E; --bad-bg: #FBE9E7; --warn: #8A5A00; --warn-bg: #FFF4DC;
+    --muted: #5c6f69; --line: #E4DCC8;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.6;
+         font-family: "Noto Naskh Arabic", "Amiri", "Segoe UI", Tahoma, Arial, sans-serif; }
+  html[lang=en] body { font-family: "Segoe UI", -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; }
+  a { color: var(--teal); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+
+  /* top bar */
+  .top { background: var(--ink); color: #fff; border-bottom: 3px solid var(--gold); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; padding-bottom: 10px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 700; }
+  .brand img { width: 34px; height: 35px; }
+  .brand small { display: block; font-weight: 400; opacity: .75; font-size: 12px; line-height: 1.2; }
+  .lang { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.45); border-radius: 999px;
+          padding: 5px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+  .lang:hover { background: rgba(255,255,255,.1); }
+
+  /* hero */
+  .hero { position: relative; overflow: hidden; background: var(--ink); color: #fff; padding: 34px 0 86px; }
+  .hero svg.topo { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .16; }
+  .hero .wrap { position: relative; }
+  .eyebrow { color: var(--gold); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+  h1 { margin: 4px 0 8px; font-size: clamp(28px, 5vw, 40px); line-height: 1.2; }
+  .hero p { margin: 0; max-width: 640px; opacity: .88; }
+
+  /* card */
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 30px rgba(11,46,38,.10); }
+  .verify { margin-top: -60px; position: relative; padding: 22px; }
+  .verify h2 { margin: 0 0 14px; font-size: 20px; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; }
+  label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  label span { font-weight: 400; color: var(--muted); font-size: 12.5px; }
+  input { width: 100%; font: 600 17px/1.2 Consolas, "Cascadia Mono", "Segoe UI Mono", monospace; letter-spacing: .06em;
+          padding: 11px 12px; border: 1.5px solid #cfc6b0; border-radius: 10px; background: #fffdf8; color: var(--ink);
+          direction: ltr; text-align: left; text-transform: uppercase; }
+  input::placeholder { color: #b5ad99; font-weight: 400; }
+  input:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(10,127,106,.18); }
+  button.go { font: inherit; font-weight: 700; font-size: 16px; padding: 11px 22px; border-radius: 10px; border: 0;
+              background: var(--teal); color: #fff; cursor: pointer; white-space: nowrap; }
+  button.go:hover { background: #086b59; }
+  button.go[disabled] { opacity: .6; cursor: progress; }
+  .tip { display: flex; gap: 8px; align-items: flex-start; margin: 14px 0 0; color: var(--muted); font-size: 14px; }
+  .tip svg { flex: none; margin-top: 3px; }
+
+  /* result */
+  #result:empty { display: none; }
+  .res { margin-top: 18px; border-radius: 12px; padding: 18px; border: 1.5px solid; }
+  .res.ok { background: var(--ok-bg); border-color: var(--ok); }
+  .res.bad { background: var(--bad-bg); border-color: var(--bad); }
+  .res.warn { background: var(--warn-bg); border-color: #E0B04A; }
+  .res-head { display: flex; align-items: center; gap: 12px; }
+  .res-head .ic { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex: none; color: #fff; }
+  .ok .ic { background: var(--ok); } .bad .ic { background: var(--bad); } .warn .ic { background: #C98B00; }
+  .res-head h3 { margin: 0; font-size: 21px; line-height: 1.25; }
+  .ok h3 { color: var(--ok); } .bad h3 { color: var(--bad); } .warn h3 { color: var(--warn); }
+  .res-head p { margin: 2px 0 0; font-size: 14.5px; }
+  .name { margin: 16px 0 4px; padding: 14px; background: #fff; border-radius: 10px; text-align: center; border: 1px solid var(--line); }
+  .name .ar { font-family: "Amiri", "Noto Naskh Arabic", serif; font-size: 28px; font-weight: 700; line-height: 1.3; }
+  .name .en { font-family: Cambria, Georgia, serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 12px 0 0; font-size: 15px; }
+  dt { color: var(--muted); } dd { margin: 0; font-weight: 600; }
+  dd .sub { display: block; font-weight: 400; color: var(--muted); font-size: 13.5px; }
+  .mono { font-family: Consolas, "Cascadia Mono", monospace; direction: ltr; unicode-bidi: isolate; }
+  .compare { margin: 14px 0 0; font-size: 14px; display: flex; gap: 8px; }
+
+  /* how it works */
+  section.how { margin: 34px 0; }
+  section.how h2 { font-size: 24px; margin: 0 0 4px; }
+  section.how > p { margin: 0 0 18px; color: var(--muted); }
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; counter-reset: s; }
+  .steps li { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px 14px; position: relative; }
+  .steps li::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 30px; height: 30px;
+                      border-radius: 50%; background: var(--ink); color: var(--gold); font-weight: 700; margin-bottom: 8px; }
+  .steps b { display: block; margin-bottom: 4px; }
+  .steps span { font-size: 14px; color: var(--muted); }
+  .boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .box { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .box h3 { margin: 0 0 6px; font-size: 17px; display: flex; gap: 8px; align-items: center; }
+  .box ul { margin: 0; padding-inline-start: 20px; font-size: 14.5px; }
+  .box li { margin: 3px 0; }
+  details { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 18px; margin-top: 12px; }
+  summary { cursor: pointer; font-weight: 700; }
+  details p { margin: 8px 0 0; font-size: 14.5px; }
+
+  /* footer */
+  footer { border-top: 1px solid var(--line); padding: 22px 0 34px; font-size: 13.5px; color: var(--muted); }
+  .issuers { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 10px; }
+  .issuers img { height: 40px; }
+  .issuers .em { width: 40px; height: 40px; border-radius: 50%; box-shadow: 0 0 0 2px var(--gold); }
+
+  @media (max-width: 720px) {
+    .fields { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .boxes { grid-template-columns: 1fr; }
+    dl { grid-template-columns: 1fr; gap: 0 0; } dd { margin-bottom: 8px; }
+  }
+  @media (prefers-reduced-motion: no-preference) { .res { animation: pop .25s ease-out; } }
+  @keyframes pop { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="https://openstreetmap.sy/">
+      <img src="assets/osm_syria.png" alt="">
+      <span><span data-t="osm">OpenStreetMap سوريا</span><small data-t="osmSub">مجتمع رسم الخرائط المفتوح</small></span>
+    </a>
+    <button class="lang" id="lang" type="button" lang="en">English</button>
+  </div>
+</div>
+
+<div class="hero">
+  <svg class="topo" id="topo" preserveAspectRatio="xMidYMid slice" viewBox="0 0 800 260" aria-hidden="true"></svg>
+  <div class="wrap">
+    <div class="eyebrow" data-t="eyebrow">برنامج التدريب على نظم المعلومات الجغرافية ورسم الخرائط والطائرات المسيّرة · 2026</div>
+    <h1 data-t="title">التحقق من الشهادات</h1>
+    <p data-t="lead">تأكّد من أن شهادة صادرة عن برنامج التدريب صحيحة، وأنها تعود فعلاً إلى الشخص المذكور فيها.</p>
+  </div>
+</div>
+
+<main class="wrap">
+  <form class="card verify" id="form" autocomplete="off" novalidate>
+    <h2 data-t="formTitle">أدخل بيانات الشهادة</h2>
+    <div class="fields">
+      <div>
+        <label for="cid"><span data-t="lblId">رقم الشهادة</span> <span data-t="lblId2">(Certificate no.)</span></label>
+        <input id="cid" name="cid" placeholder="CRT-GIS-2026-001" spellcheck="false" autocapitalize="characters" required>
+      </div>
+      <div>
+        <label for="code"><span data-t="lblCode">رمز التحقق</span> <span data-t="lblCode2">(Verification code)</span></label>
+        <input id="code" name="code" placeholder="XXXXX-XXXXX" spellcheck="false" autocapitalize="characters" maxlength="16" required>
+      </div>
+      <button class="go" id="go" type="submit" data-t="btn">تحقّق</button>
+    </div>
+    <p class="tip">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>
+      <span data-t="tip">الأسهل: امسح رمز QR الموجود على الشهادة بكاميرا الهاتف، فتُفتح هذه الصفحة ويُملأ الحقلان ويتم التحقق تلقائياً.</span>
+    </p>
+    <div id="result" aria-live="polite"></div>
+  </form>
+
+  <section class="how" id="how">
+    <h2 data-t="howTitle">كيف يعمل التحقق</h2>
+    <p data-t="howLead">لكل شهادة رقم ورمز تحقق فريد، وكلاهما مطبوع على الشهادة وداخل رمز QR.</p>
+    <ol class="steps">
+      <li><b data-t="s1">رقم ورمز على كل شهادة</b><span data-t="s1d">عند إصدار الشهادة يُنشأ لها رمز تحقق عشوائي من 10 خانات، ويُطبع مع رقمها في أسفل الشهادة.</span></li>
+      <li><b data-t="s2">مسح أو إدخال</b><span data-t="s2d">امسح رمز QR أو اكتب الرقم والرمز يدوياً في الحقلين أعلاه.</span></li>
+      <li><b data-t="s3">مطابقة مع السجل</b><span data-t="s3d">تبحث الصفحة عن الشهادة في سجل الشهادات الذي نشرته الجهات المُصدِرة، وتفكّ تشفير بياناتها باستخدام الرمز.</span></li>
+      <li><b data-t="s4">قارن التفاصيل</b><span data-t="s4d">تعرض الصفحة الاسم ونوع الشهادة والمسار والتواريخ كما سُجّلت عند الإصدار. قارنها بالشهادة التي بين يديك.</span></li>
+    </ol>
+    <div class="boxes">
+      <div class="box">
+        <h3>🔒 <span data-t="privTitle">الخصوصية</span></h3>
+        <ul>
+          <li data-t="priv1">لا يحتوي السجل المنشور على أي اسم أو بيانات مقروءة. كل سجل مشفّر برمز شهادته (AES-256).</li>
+          <li data-t="priv2">يجري التحقق بالكامل داخل متصفحك، ولا يُرسَل الرقم أو الرمز إلى أي خادم.</li>
+          <li data-t="priv3">لا يمكن استعراض قائمة المتدربين أو البحث بالاسم. يرى البيانات فقط من يملك رقم الشهادة ورمزها.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>✅ <span data-t="checkTitle">ماذا تعني النتيجة</span></h3>
+        <ul>
+          <li data-t="chk1"><b>صحيحة:</b> الشهادة صادرة عن الجهات المذكورة أدناه. تأكّد أن الاسم والتفاصيل تطابق الورقة، فالشهادة المزوّرة قد تحمل رمز QR منسوخاً من شهادة أخرى.</li>
+          <li data-t="chk2"><b>ملغاة:</b> صدرت الشهادة ثم أُلغيت، ولا يُعتدّ بها.</li>
+          <li data-t="chk3"><b>غير موجودة:</b> لا توجد شهادة بهذا الرقم وهذا الرمز معاً. راجع الكتابة، وإن تكرر ذلك فاعتبر الشهادة غير مؤكَّدة.</li>
+        </ul>
+      </div>
+    </div>
+    <details>
+      <summary data-t="faq1q">فقدتُ رمز التحقق أو الشهادة، ماذا أفعل؟</summary>
+      <p data-t="faq1a">الرمز لا يُستعاد من هذه الصفحة. تواصل مع الجهة التي نظّمت التدريب لديك (إدارة تقييم الأضرار والتعافي في الوزارة، أو شركة العوض ونابو) لطلب نسخة.</p>
+    </details>
+    <details>
+      <summary data-t="faq2q">هل يمكن لأي شخص أن يضيف شهادة إلى السجل؟</summary>
+      <p data-t="faq2a">لا. السجل ملف تنشره الجهات المُصدِرة فقط على هذا الموقع، ولا تقبل الصفحة أي إضافة أو تعديل. وأي رقم أو رمز مختلق لن يطابق أي سجل.</p>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="issuers">
+      <img class="em" src="assets/moedm_emblem.jpg" alt="">
+      <img src="assets/al_awad_nabo.png" alt="Al-Awad &amp; Nabo">
+      <img src="assets/osm_syria.png" alt="OpenStreetMap Syria">
+    </div>
+    <div data-t="foot1">تصدر الشهادات وزارة الطوارئ وإدارة الكوارث وشركة العوض ونابو للتجارة والمقاولات. شركة العوض ونابو جزء من مجتمع OpenStreetMap سوريا، الذي يستضيف هذه الصفحة.</div>
+    <div><span data-t="foot2">آخر تحديث للسجل:</span> <span class="mono" id="updated">—</span></div>
+  </div>
+</footer>
+
+<script src="registry.js"></script>
+<script>
+(() => {
+  'use strict';
+  // Must match issuing/issue_certificates.py
+  const SALT_PREFIX = 'osm-sy-cert-v1|';
+  const CODE_LEN = 10;
+  const REG = window.CERT_REGISTRY || null;
+
+  const T = {
+    ar: {
+      osm: 'OpenStreetMap سوريا', osmSub: 'مجتمع رسم الخرائط المفتوح',
+      eyebrow: 'برنامج التدريب على نظم المعلومات الجغرافية ورسم الخرائط والطائرات المسيّرة · 2026',
+      title: 'التحقق من الشهادات',
+      lead: 'تأكّد من أن شهادة صادرة عن برنامج التدريب صحيحة، وأنها تعود فعلاً إلى الشخص المذكور فيها.',
+      formTitle: 'أدخل بيانات الشهادة', lblId: 'رقم الشهادة', lblCode: 'رمز التحقق', lblId2: '<bdi>(Certificate no.)</bdi>', lblCode2: '<bdi>(Verification code)</bdi>', btn: 'تحقّق', checking: 'جارٍ التحقق…',
+      tip: 'الأسهل: امسح رمز QR الموجود على الشهادة بكاميرا الهاتف، فتُفتح هذه الصفحة ويُملأ الحقلان ويتم التحقق تلقائياً.',
+      howTitle: 'كيف يعمل التحقق', howLead: 'لكل شهادة رقم ورمز تحقق فريد، وكلاهما مطبوع على الشهادة وداخل رمز QR.',
+      s1: 'رقم ورمز على كل شهادة', s1d: 'عند إصدار الشهادة يُنشأ لها رمز تحقق عشوائي من 10 خانات، ويُطبع مع رقمها في أسفل الشهادة.',
+      s2: 'مسح أو إدخال', s2d: 'امسح رمز QR أو اكتب الرقم والرمز يدوياً في الحقلين أعلاه.',
+      s3: 'مطابقة مع السجل', s3d: 'تبحث الصفحة عن الشهادة في سجل الشهادات الذي نشرته الجهات المُصدِرة، وتفكّ تشفير بياناتها باستخدام الرمز.',
+      s4: 'قارن التفاصيل', s4d: 'تعرض الصفحة الاسم ونوع الشهادة والمسار والتواريخ كما سُجّلت عند الإصدار. قارنها بالشهادة التي بين يديك.',
+      privTitle: 'الخصوصية',
+      priv1: 'لا يحتوي السجل المنشور على أي اسم أو بيانات مقروءة. كل سجل مشفّر برمز شهادته (AES-256).',
+      priv2: 'يجري التحقق بالكامل داخل متصفحك، ولا يُرسَل الرقم أو الرمز إلى أي خادم.',
+      priv3: 'لا يمكن استعراض قائمة المتدربين أو البحث بالاسم. يرى البيانات فقط من يملك رقم الشهادة ورمزها.',
+      checkTitle: 'ماذا تعني النتيجة',
+      chk1: '<b>صحيحة:</b> الشهادة صادرة عن الجهات المذكورة أدناه. تأكّد أن الاسم والتفاصيل تطابق الورقة، فالشهادة المزوّرة قد تحمل رمز QR منسوخاً من شهادة أخرى.',
+      chk2: '<b>ملغاة:</b> صدرت الشهادة ثم أُلغيت، ولا يُعتدّ بها.',
+      chk3: '<b>غير موجودة:</b> لا توجد شهادة بهذا الرقم وهذا الرمز معاً. راجع الكتابة، وإن تكرر ذلك فاعتبر الشهادة غير مؤكَّدة.',
+      faq1q: 'فقدتُ رمز التحقق أو الشهادة، ماذا أفعل؟',
+      faq1a: 'الرمز لا يُستعاد من هذه الصفحة. تواصل مع الجهة التي نظّمت التدريب لديك (إدارة تقييم الأضرار والتعافي في الوزارة، أو شركة العوض ونابو) لطلب نسخة.',
+      faq2q: 'هل يمكن لأي شخص أن يضيف شهادة إلى السجل؟',
+      faq2a: 'لا. السجل ملف تنشره الجهات المُصدِرة فقط على هذا الموقع، ولا تقبل الصفحة أي إضافة أو تعديل. وأي رقم أو رمز مختلق لن يطابق أي سجل.',
+      foot1: 'تصدر الشهادات وزارة الطوارئ وإدارة الكوارث وشركة العوض ونابو للتجارة والمقاولات. شركة العوض ونابو جزء من مجتمع OpenStreetMap سوريا، الذي يستضيف هذه الصفحة.',
+      foot2: 'آخر تحديث للسجل:',
+      okTitle: 'شهادة صحيحة', okText: 'هذه الشهادة صادرة عن وزارة الطوارئ وإدارة الكوارث وشركة العوض ونابو للتجارة والمقاولات.',
+      revTitle: 'شهادة ملغاة', revText: 'صدرت هذه الشهادة ثم أُلغيت، ولا يُعتدّ بها.',
+      nfTitle: 'لم يُعثر على الشهادة', nfText: 'لا توجد شهادة بهذا الرقم وهذا الرمز معاً. تحقّق من كتابة الرقم والرمز كما هما على الشهادة.',
+      badCode: 'رمز التحقق يتكوّن من 10 خانات (أحرف وأرقام)، مثل 7KQ4M-2XDHT.', badId: 'اكتب رقم الشهادة كما هو مطبوع، مثل CRT-GIS-2026-001.',
+      noCrypto: 'لا يدعم هذا المتصفح التحقق. افتح الصفحة عبر https في متصفح حديث (Chrome أو Edge أو Firefox أو Safari).',
+      noReg: 'تعذّر تحميل سجل الشهادات. أعد تحميل الصفحة لاحقاً.',
+      compare: 'قارن الاسم والتفاصيل بالشهادة الورقية. إن اختلف أي شيء فالشهادة التي بين يديك ليست هذه الشهادة.',
+      fName: 'الاسم', fType: 'نوع الشهادة', fTrack: 'المسار', fLevel: 'المستوى', fPeriod: 'فترة التدريب', fHours: 'ساعات التدريب',
+      fNo: 'رقم الشهادة', fIssued: 'تاريخ الإصدار', hours: n => `${n} ساعة تدريبية`,
+      types: { completion: 'شهادة إتمام', distinction: 'شهادة تميّز', attendance: 'شهادة حضور' },
+      lang: 'English',
+    },
+    en: {
+      osm: 'OpenStreetMap Syria', osmSub: 'Open mapping community',
+      eyebrow: 'GIS, Mapping and Drone Training Programme · 2026',
+      title: 'Certificate verification',
+      lead: 'Check that a certificate from the training programme is genuine and that it belongs to the person named on it.',
+      formTitle: 'Enter the certificate details', lblId: 'Certificate no.', lblCode: 'Verification code', lblId2: '<bdi>(رقم الشهادة)</bdi>', lblCode2: '<bdi>(رمز التحقق)</bdi>', btn: 'Verify', checking: 'Checking…',
+      tip: 'Easiest: scan the QR code on the certificate with a phone camera. This page opens, fills in both fields and checks the certificate.',
+      howTitle: 'How verification works', howLead: 'Every certificate has a number and its own verification code, both printed on the certificate and inside its QR code.',
+      s1: 'A number and a code on every certificate', s1d: 'When a certificate is issued it gets a random 10-character verification code, printed with its number at the bottom of the certificate.',
+      s2: 'Scan or type', s2d: 'Scan the QR code, or type the number and code into the two fields above.',
+      s3: 'Matched against the register', s3d: 'The page looks the certificate up in the register published by the issuers and decrypts its details with the code.',
+      s4: 'Compare the details', s4d: 'The page shows the name, certificate type, track and dates as recorded when it was issued. Compare them with the certificate in front of you.',
+      privTitle: 'Privacy',
+      priv1: 'The published register contains no names or readable data. Each record is encrypted with its own certificate code (AES-256).',
+      priv2: 'The check runs entirely in your browser. The number and code are not sent to any server.',
+      priv3: 'Nobody can list the trainees or search by name. Only someone with a certificate’s number and code can see its details.',
+      checkTitle: 'What the result means',
+      chk1: '<b>Valid:</b> the certificate was issued by the organisations named below. Make sure the name and details match the paper: a forged certificate may carry a QR code copied from another one.',
+      chk2: '<b>Revoked:</b> the certificate was issued and later cancelled. It is no longer valid.',
+      chk3: '<b>Not found:</b> no certificate has this number and this code together. Check the typing; if it still fails, treat the certificate as unconfirmed.',
+      faq1q: 'I lost my verification code or certificate. What can I do?',
+      faq1a: 'Codes cannot be recovered from this page. Contact the organisation that ran your training (the Ministry’s Damage Assessment and Recovery Department, or Al-Awad & Nabo) to ask for a copy.',
+      faq2q: 'Can anyone add a certificate to the register?',
+      faq2a: 'No. The register is a file that only the issuers publish on this website, and the page accepts no additions or changes. A made-up number or code will not match any record.',
+      foot1: 'Certificates are issued by the Ministry of Emergency and Disaster Management and Al-Awad & Nabo Trading and Contracting. Al-Awad & Nabo is part of the OpenStreetMap Syria community, which hosts this page.',
+      foot2: 'Register last updated:',
+      okTitle: 'Valid certificate', okText: 'This certificate was issued by the Ministry of Emergency and Disaster Management and Al-Awad & Nabo Trading and Contracting.',
+      revTitle: 'Revoked certificate', revText: 'This certificate was issued and later cancelled. It is no longer valid.',
+      nfTitle: 'Certificate not found', nfText: 'No certificate has this number and this code together. Check that both are typed exactly as on the certificate.',
+      badCode: 'The verification code has 10 characters (letters and digits), for example 7KQ4M-2XDHT.', badId: 'Type the certificate number as printed, for example CRT-GIS-2026-001.',
+      noCrypto: 'This browser cannot run the check. Open the page over https in a current browser (Chrome, Edge, Firefox or Safari).',
+      noReg: 'The certificate register could not be loaded. Please reload the page later.',
+      compare: 'Compare the name and details with the paper certificate. If anything differs, the certificate in front of you is not this certificate.',
+      fName: 'Name', fType: 'Certificate', fTrack: 'Track', fLevel: 'Level', fPeriod: 'Training period', fHours: 'Training hours',
+      fNo: 'Certificate no.', fIssued: 'Date of issue', hours: n => `${n} training hours`,
+      types: { completion: 'Certificate of Completion', distinction: 'Certificate of Distinction', attendance: 'Certificate of Attendance' },
+      lang: 'العربية',
+    },
+  };
+
+  const $ = id => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  let lang = params.get('lang') === 'en' ? 'en' : 'ar';
+  let last = null;   // last result, re-rendered on language change
+
+  const normId = s => s.replace(/\s+/g, '').toUpperCase();
+  const normCode = s => s.toUpperCase().replace(/[^0-9A-Z]/g, '');
+  const prettyCode = c => c.length > 5 ? c.slice(0, 5) + '-' + c.slice(5) : c;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const hex = a => Array.from(a, b => b.toString(16).padStart(2, '0')).join('');
+  const enc = new TextEncoder();
+
+  async function lookup(id, code) {
+    const base = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits']);
+    const bits = new Uint8Array(await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(SALT_PREFIX + id), iterations: REG.iterations }, base, 512));
+    const rec = REG.records[hex(bits.slice(32))];
+    if (!rec) return null;
+    const key = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['decrypt']);
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(rec[0]), additionalData: enc.encode(id) }, key, b64(rec[1]));
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+
+  const icons = {
+    ok: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    bad: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    warn: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M12 6v8M12 18v.5"/></svg>',
+  };
+
+  function render() {
+    const t = T[lang], box = $('result');
+    if (!last) { box.innerHTML = ''; return; }
+    const head = (cls, title, text) =>
+      `<div class="res ${cls}"><div class="res-head"><div class="ic">${icons[cls]}</div><div><h3>${title}</h3><p>${text}</p></div></div>`;
+    if (last.kind === 'msg') { box.innerHTML = head(last.cls, t[last.title], t[last.text]) + '</div>'; return; }
+    if (last.kind === 'nf') { box.innerHTML = head('warn', t.nfTitle, t.nfText) + '</div>'; return; }
+    const r = last.rec, ok = r.status === 'valid';
+    const two = (a, e) => lang === 'ar' ? `${esc(a)}<span class="sub"><bdi dir="ltr">${esc(e)}</bdi></span>` : `${esc(e)}<span class="sub"><bdi dir="rtl">${esc(a)}</bdi></span>`;
+    box.innerHTML = head(ok ? 'ok' : 'bad', ok ? t.okTitle : t.revTitle, ok ? t.okText : t.revText) + `
+      <div class="name"><div class="ar" dir="rtl">${esc(r.name_ar)}</div><div class="en" dir="ltr">${esc(r.name_en)}</div></div>
+      <dl>
+        <dt>${t.fType}</dt><dd>${esc(t.types[r.type] || r.type)}</dd>
+        <dt>${t.fTrack}</dt><dd>${two(r.track_ar, r.track_en)}</dd>
+        <dt>${t.fLevel}</dt><dd>${two(r.level_ar, r.level_en)}</dd>
+        <dt>${t.fPeriod}</dt><dd>${two(r.period_ar, r.period_en)}</dd>
+        <dt>${t.fHours}</dt><dd>${esc(t.hours(r.hours))}</dd>
+        <dt>${t.fNo}</dt><dd><span class="mono">${esc(r.cert_no)}</span></dd>
+        <dt>${t.fIssued}</dt><dd><span class="mono">${esc(r.issue_date || '—')}</span></dd>
+      </dl>
+      ${ok ? `<p class="compare">⚠️ <span>${t.compare}</span></p>` : ''}</div>`;
+  }
+
+  async function verify() {
+    const id = normId($('cid').value), code = normCode($('code').value);
+    $('cid').value = id; $('code').value = prettyCode(code);
+    if (!/^[A-Z0-9-]{4,40}$/.test(id)) { last = { kind: 'msg', cls: 'warn', title: 'nfTitle', text: 'badId' }; return render(); }
+    if (code.length !== CODE_LEN) { last = { kind: 'msg', cls: 'warn', title: 'nfTitle', text: 'badCode' }; return render(); }
+    if (!window.crypto || !crypto.subtle) { last = { kind: 'msg', cls: 'bad', title: 'nfTitle', text: 'noCrypto' }; return render(); }
+    if (!REG) { last = { kind: 'msg', cls: 'bad', title: 'nfTitle', text: 'noReg' }; return render(); }
+    const btn = $('go'); btn.disabled = true; btn.textContent = T[lang].checking;
+    try {
+      const rec = await lookup(id, code);
+      last = rec ? { kind: 'rec', rec } : { kind: 'nf' };
+    } catch (e) {
+      last = { kind: 'nf' };
+    } finally {
+      btn.disabled = false; btn.textContent = T[lang].btn;
+    }
+    render();
+    $('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function applyLang() {
+    const t = T[lang];
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-t]').forEach(el => { el.innerHTML = t[el.dataset.t]; });
+    $('lang').textContent = t.lang; $('lang').lang = lang === 'ar' ? 'en' : 'ar';
+    document.title = lang === 'ar' ? 'التحقق من الشهادات | Certificate verification' : 'Certificate verification | التحقق من الشهادات';
+    render();
+  }
+
+  $('lang').addEventListener('click', () => {
+    lang = lang === 'ar' ? 'en' : 'ar';
+    const u = new URL(location.href); u.searchParams.set('lang', lang); history.replaceState(null, '', u);
+    applyLang();
+  });
+  $('form').addEventListener('submit', e => { e.preventDefault(); verify(); });
+  $('updated').textContent = REG ? REG.updated : '—';
+
+  // decorative contour lines in the header
+  (() => {
+    const svg = $('topo'); let out = '';
+    [[620, 70, 0], [150, 230, 1.8]].forEach(([cx, cy, ph]) => {
+      for (let R = 14; R < 330; R += 16) {
+        let d = '';
+        for (let a = 0; a <= 360; a += 6) {
+          const t = a * Math.PI / 180;
+          const r = R * (1 + .13 * Math.sin(3 * t + ph + R / 40) + .07 * Math.sin(5 * t - ph));
+          d += (a ? 'L' : 'M') + (cx + r * Math.cos(t)).toFixed(1) + ',' + (cy + r * .62 * Math.sin(t)).toFixed(1);
+        }
+        out += `<path d="${d}Z" fill="none" stroke="#B89B5E" stroke-width="${R % 80 < 16 ? 1.4 : .7}"/>`;
+      }
+    });
+    svg.innerHTML = out;
+  })();
+
+  applyLang();
+
+  // QR links carry the number and code after "#", which browsers never send to the server
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('id') && h.get('code')) {
+    $('cid').value = h.get('id'); $('code').value = h.get('code');
+    verify();
+  }
+})();
+</script>
+</body>
+</html>
